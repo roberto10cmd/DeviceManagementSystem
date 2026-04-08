@@ -1,12 +1,15 @@
 using DeviceManagement.Api.DTOs;
 using DeviceManagement.Api.Exceptions;
 using DeviceManagement.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace DeviceManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class DevicesController : ControllerBase
 {
     private readonly IDeviceService _deviceService;
@@ -50,6 +53,26 @@ public class DevicesController : ControllerBase
     {
         var deleted = await _deviceService.DeleteAsync(id);
         if (!deleted) throw new NotFoundException("Device", id);
+        return NoContent();
+    }
+
+    [HttpPost("{id}/assign")]
+    public async Task<IActionResult> AssignToCurrentUser(string id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new ArgumentException("Authenticated user id is missing.");
+
+        await _deviceService.AssignToUserAsync(id, userId);
+        return NoContent();
+    }
+
+    [HttpPost("{id}/unassign")]
+    public async Task<IActionResult> UnassignFromCurrentUser(string id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new ArgumentException("Authenticated user id is missing.");
+
+        await _deviceService.UnassignFromUserAsync(id, userId);
         return NoContent();
     }
 }

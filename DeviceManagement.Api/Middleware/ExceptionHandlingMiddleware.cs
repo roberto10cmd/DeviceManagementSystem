@@ -40,6 +40,16 @@ public class ExceptionHandlingMiddleware
                 message = ex.Message
             });
         }
+        catch (Exceptions.ForbiddenException ex)
+        {
+            _logger.LogWarning(ex, "Forbidden request: {Message}", ex.Message);
+            await WriteErrorResponse(context, HttpStatusCode.Forbidden, new
+            {
+                status = 403,
+                error = "Forbidden",
+                message = ex.Message
+            });
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");

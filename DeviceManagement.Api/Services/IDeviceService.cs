@@ -10,4 +10,6 @@ public interface IDeviceService
     Task<Device> CreateAsync(CreateDeviceRequest request);
     Task<bool> UpdateAsync(string id, UpdateDeviceRequest request);
     Task<bool> DeleteAsync(string id);
+    Task AssignToUserAsync(string deviceId, string userId);
+    Task UnassignFromUserAsync(string deviceId, string userId);
 }

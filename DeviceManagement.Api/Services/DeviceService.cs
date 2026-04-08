@@ -59,4 +59,42 @@ public class DeviceService : IDeviceService
 
     public async Task<bool> DeleteAsync(string id) =>
         await _deviceRepository.DeleteAsync(id);
+
+    public async Task AssignToUserAsync(string deviceId, string userId)
+    {
+        var device = await _deviceRepository.GetByIdAsync(deviceId)
+            ?? throw new NotFoundException("Device", deviceId);
+
+        if (!string.IsNullOrWhiteSpace(device.UserId))
+        {
+            if (device.UserId == userId)
+            {
+                throw new ArgumentException("Device is already assigned to your account.");
+            }
+
+            throw new ArgumentException("Device is already assigned to another user.");
+        }
+
+        device.UserId = userId;
+        await _deviceRepository.UpdateAsync(deviceId, device);
+    }
+
+    public async Task UnassignFromUserAsync(string deviceId, string userId)
+    {
+        var device = await _deviceRepository.GetByIdAsync(deviceId)
+            ?? throw new NotFoundException("Device", deviceId);
+
+        if (string.IsNullOrWhiteSpace(device.UserId))
+        {
+            throw new ArgumentException("Device is not assigned.");
+        }
+
+        if (device.UserId != userId)
+        {
+            throw new ForbiddenException("You can unassign only devices assigned to your account.");
+        }
+
+        device.UserId = null;
+        await _deviceRepository.UpdateAsync(deviceId, device);
+    }
 }

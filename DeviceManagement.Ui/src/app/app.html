@@ -1,0 +1,324 @@
+<main class="shell">
+  @if (screen() !== 'dashboard') {
+    <section class="auth-shell">
+      <article class="panel auth-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">Authentication</p>
+            <h2>{{ screen() === 'login' ? 'Login' : 'Register' }}</h2>
+          </div>
+        </div>
+
+        @if (screen() === 'login') {
+          <form class="device-form" [formGroup]="loginForm" (ngSubmit)="login()">
+            <div class="field-grid">
+              <label>
+                <span>Email</span>
+                <input type="email" formControlName="email" />
+                @if (showAuthFieldError('login', 'email')) {
+                  <small>Email is required.</small>
+                }
+              </label>
+
+              <label>
+                <span>Password</span>
+                <input type="password" formControlName="password" />
+                @if (showAuthFieldError('login', 'password')) {
+                  <small>Password is required.</small>
+                }
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit" [disabled]="authSubmitting()">
+                Login
+              </button>
+              <button class="secondary-button" type="button" (click)="openRegister()">
+                Go to register
+              </button>
+            </div>
+          </form>
+        }
+
+        @if (screen() === 'register') {
+          <form class="device-form" [formGroup]="registerForm" (ngSubmit)="register()">
+            <div class="field-grid">
+              <label>
+                <span>Email</span>
+                <input type="email" formControlName="email" />
+                @if (showAuthFieldError('register', 'email')) {
+                  <small>Email is required.</small>
+                }
+              </label>
+
+              <label>
+                <span>Password</span>
+                <input type="password" formControlName="password" />
+                @if (showAuthFieldError('register', 'password')) {
+                  <small>Password is required.</small>
+                }
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit" [disabled]="authSubmitting()">
+                Register
+              </button>
+              <button class="secondary-button" type="button" (click)="openLogin()">
+                Go to login
+              </button>
+            </div>
+          </form>
+        }
+      </article>
+    </section>
+  }
+
+  @if (screen() === 'dashboard') {
+    <section class="hero-card">
+      <div>
+        <p class="eyebrow">Device Management</p>
+        <h1>Devices dashboard</h1>
+        <p class="hero-copy">
+          Track company mobile devices, their details, locations, and current users in one place.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button class="primary-button" type="button" (click)="prepareCreate()">Add device</button>
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="loadData()"
+          [disabled]="isLoading() || isSubmitting()"
+        >
+          Refresh
+        </button>
+        <button class="secondary-button" type="button" (click)="logout()">Logout</button>
+      </div>
+    </section>
+
+    @if (errorMessage()) {
+      <section class="banner banner-error">{{ errorMessage() }}</section>
+    }
+
+    @if (successMessage()) {
+      <section class="banner banner-success">{{ successMessage() }}</section>
+    }
+
+    <section class="content-grid">
+      <article class="panel list-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">Inventory</p>
+            <h2>All devices</h2>
+          </div>
+          <span class="panel-count">{{ devices().length }}</span>
+        </div>
+
+        @if (isLoading()) {
+          <div class="state-box">Loading devices...</div>
+        } @else if (!devices().length) {
+          <div class="state-box">No devices available yet. Create the first one.</div>
+        } @else {
+          <div class="device-list">
+            @for (device of devices(); track device.id) {
+              <article
+                class="device-row"
+                [class.selected]="selectedDeviceId() === device.id"
+                (click)="selectDevice(device.id ?? null)"
+              >
+                <div class="device-row-main">
+                  <div>
+                    <h3>{{ device.name }}</h3>
+                    <p>{{ device.manufacturer }} · {{ device.type }}</p>
+                  </div>
+                  <span class="device-badge" [class.device-badge-free]="!device.userId">
+                    {{ assignedUserLabel(device) }}
+                  </span>
+                </div>
+
+                <div class="device-row-meta">
+                  <span>{{ device.operatingSystem }} {{ device.osVersion }}</span>
+                  <span>{{ device.ramAmountMB }} MB RAM</span>
+                </div>
+
+                <div class="row-actions">
+                  @if (canAssignToMe(device)) {
+                    <button type="button" class="row-link" (click)="assignToMe(device, $event)">
+                      Assign to me
+                    </button>
+                  }
+                  @if (canUnassignFromMe(device)) {
+                    <button type="button" class="row-link" (click)="unassignFromMe(device, $event)">
+                      Unassign
+                    </button>
+                  }
+                  <button type="button" class="row-link" (click)="editDevice(device, $event)">
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="row-link delete-link"
+                    (click)="deleteDevice(device, $event)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="panel details-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">Selection</p>
+            <h2>Device details</h2>
+          </div>
+        </div>
+
+        @if (selectedDevice(); as device) {
+          <div class="details-stack">
+            <div class="details-title-row">
+              <div>
+                <h3>{{ device.name }}</h3>
+                <p>{{ device.manufacturer }} · {{ device.type }}</p>
+              </div>
+              <button class="secondary-button" type="button" (click)="prepareEdit(device)">
+                Edit device
+              </button>
+            </div>
+
+            <div class="detail-grid">
+              <div>
+                <span class="detail-label">Operating system</span>
+                <strong>{{ device.operatingSystem }} {{ device.osVersion }}</strong>
+              </div>
+              <div>
+                <span class="detail-label">Processor</span>
+                <strong>{{ device.processor }}</strong>
+              </div>
+              <div>
+                <span class="detail-label">Memory</span>
+                <strong>{{ device.ramAmountMB }} MB</strong>
+              </div>
+              <div>
+                <span class="detail-label">Assigned user</span>
+                <strong>{{ assignedUserLabel(device) }}</strong>
+              </div>
+            </div>
+
+            <div class="description-box">
+              <span class="detail-label">Description</span>
+              <p>{{ device.description }}</p>
+            </div>
+          </div>
+        } @else {
+          <div class="state-box">Select a device from the list to inspect its details.</div>
+        }
+      </article>
+
+      <article class="panel form-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">Editor</p>
+            <h2>{{ formMode() === 'create' ? 'Create device' : 'Update device' }}</h2>
+          </div>
+          @if (formMode() === 'edit') {
+            <button class="text-button" type="button" (click)="prepareCreate()">
+              Switch to create
+            </button>
+          }
+        </div>
+
+        <form class="device-form" [formGroup]="deviceForm" (ngSubmit)="submitForm()">
+          <div class="field-grid">
+            <label>
+              <span>Name</span>
+              <input type="text" formControlName="name" />
+              @if (showFieldError('name')) {
+                <small>Name is required.</small>
+              }
+            </label>
+
+            <label>
+              <span>Manufacturer</span>
+              <input type="text" formControlName="manufacturer" />
+              @if (showFieldError('manufacturer')) {
+                <small>Manufacturer is required.</small>
+              }
+            </label>
+
+            <label>
+              <span>Type</span>
+              <select formControlName="type">
+                <option value="Phone">Phone</option>
+                <option value="Tablet">Tablet</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Operating system</span>
+              <input type="text" formControlName="operatingSystem" />
+              @if (showFieldError('operatingSystem')) {
+                <small>Operating system is required.</small>
+              }
+            </label>
+
+            <label>
+              <span>OS version</span>
+              <input type="text" formControlName="osVersion" />
+              @if (showFieldError('osVersion')) {
+                <small>OS version is required.</small>
+              }
+            </label>
+
+            <label>
+              <span>Processor</span>
+              <input type="text" formControlName="processor" />
+              @if (showFieldError('processor')) {
+                <small>Processor is required.</small>
+              }
+            </label>
+
+            <label>
+              <span>RAM (MB)</span>
+              <input type="number" formControlName="ramAmountMB" min="1" />
+              @if (showFieldError('ramAmountMB')) {
+                <small>RAM must be greater than zero.</small>
+              }
+            </label>
+
+            <label class="field-span-2">
+              <span>Description</span>
+              <textarea rows="4" formControlName="description"></textarea>
+              @if (showFieldError('description')) {
+                <small>Description is required.</small>
+              }
+            </label>
+          </div>
+
+          @if (duplicateMessage()) {
+            <div class="inline-message inline-error">{{ duplicateMessage() }}</div>
+          }
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit" [disabled]="isSubmitting()">
+              {{ formMode() === 'create' ? 'Create device' : 'Save changes' }}
+            </button>
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="resetFormState()"
+              [disabled]="isSubmitting()"
+            >
+              Reset
+            </button>
+          </div>
+        </form>
+      </article>
+    </section>
+  }
+</main>

@@ -1,12 +1,14 @@
 using DeviceManagement.Api.DTOs;
 using DeviceManagement.Api.Exceptions;
 using DeviceManagement.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DeviceManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;
