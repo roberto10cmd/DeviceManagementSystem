@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeviceManagement.Api", "DeviceManagement.Api\DeviceManagement.Api.csproj", "{F09C4EC0-69FD-45CC-BC9B-CBC85D6024AF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeviceManagement.IntegrationTests", "DeviceManagement.IntegrationTests\DeviceManagement.IntegrationTests.csproj", "{11612E57-AB4B-495C-8743-37E9405F1C2D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{F09C4EC0-69FD-45CC-BC9B-CBC85D6024AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F09C4EC0-69FD-45CC-BC9B-CBC85D6024AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F09C4EC0-69FD-45CC-BC9B-CBC85D6024AF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11612E57-AB4B-495C-8743-37E9405F1C2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11612E57-AB4B-495C-8743-37E9405F1C2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11612E57-AB4B-495C-8743-37E9405F1C2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11612E57-AB4B-495C-8743-37E9405F1C2D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

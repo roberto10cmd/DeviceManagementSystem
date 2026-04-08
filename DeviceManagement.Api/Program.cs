@@ -5,19 +5,15 @@ using DeviceManagement.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// MongoDB settings
 builder.Services.Configure<MongoDbSettings>(
     builder.Configuration.GetSection("MongoDbSettings"));
 
-// Repositories
 builder.Services.AddSingleton<IDeviceRepository, DeviceRepository>();
 builder.Services.AddSingleton<IUserRepository, UserRepository>();
 
-// Services
 builder.Services.AddSingleton<IDeviceService, DeviceService>();
 builder.Services.AddSingleton<IUserService, UserService>();
 
-// Controllers
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -29,10 +25,8 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Global exception handling
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -44,3 +38,5 @@ app.UseHttpsRedirection();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
