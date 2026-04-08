@@ -2,6 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 
+import {
+  GenerateDeviceDescriptionPayload,
+  GenerateDeviceDescriptionResponse,
+} from '../models/ai.model';
 import { Device, DevicePayload } from '../models/device.model';
 import { AuthResponse, LoginPayload, RegisterPayload } from '../models/auth.model';
 import { User } from '../models/user.model';
@@ -53,6 +57,16 @@ export class DeviceManagementApiService {
     return this.http.post<void>(
       `${this.apiBaseUrl}/devices/${deviceId}/unassign`,
       {},
+      this.withAuth(),
+    );
+  }
+
+  generateDeviceDescription(
+    payload: GenerateDeviceDescriptionPayload,
+  ): Observable<GenerateDeviceDescriptionResponse> {
+    return this.http.post<GenerateDeviceDescriptionResponse>(
+      `${this.apiBaseUrl}/ai/device-description`,
+      payload,
       this.withAuth(),
     );
   }

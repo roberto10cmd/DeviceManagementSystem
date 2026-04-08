@@ -294,6 +294,14 @@
             <label class="field-span-2">
               <span>Description</span>
               <textarea rows="4" formControlName="description"></textarea>
+              <button
+                class="secondary-button"
+                type="button"
+                (click)="generateDescription()"
+                [disabled]="isGeneratingDescription() || isSubmitting()"
+              >
+                {{ isGeneratingDescription() ? 'Generating...' : 'Generate description with AI' }}
+              </button>
               @if (showFieldError('description')) {
                 <small>Description is required.</small>
               }

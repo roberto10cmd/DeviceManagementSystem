@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 
 import { AuthResponse } from './models/auth.model';
+import { GenerateDeviceDescriptionPayload } from './models/ai.model';
 import { Device, DevicePayload } from './models/device.model';
 import { User } from './models/user.model';
 import { DeviceManagementApiService } from './services/device-management-api.service';
@@ -31,6 +32,7 @@ export class App {
   readonly editingDeviceId = signal<string | null>(null);
   readonly isLoading = signal(false);
   readonly isSubmitting = signal(false);
+  readonly isGeneratingDescription = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
   readonly duplicateMessage = signal('');
@@ -401,6 +403,69 @@ export class App {
     this.deviceForm.markAsPristine();
     this.deviceForm.markAsUntouched();
     this.duplicateMessage.set('');
+  }
+
+  generateDescription(): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    const rawValue = this.deviceForm.getRawValue();
+
+    const requiredFields: Array<keyof GenerateDeviceDescriptionPayload> = [
+      'name',
+      'manufacturer',
+      'type',
+      'operatingSystem',
+      'osVersion',
+      'processor',
+      'ramAmountMB',
+    ];
+
+    for (const field of requiredFields) {
+      this.deviceForm.controls[field].markAsTouched();
+    }
+
+    if (
+      !rawValue.name.trim() ||
+      !rawValue.manufacturer.trim() ||
+      !rawValue.type.trim() ||
+      !rawValue.operatingSystem.trim() ||
+      !rawValue.osVersion.trim() ||
+      !rawValue.processor.trim() ||
+      rawValue.ramAmountMB <= 0
+    ) {
+      this.errorMessage.set(
+        'Complete the technical fields first (name, manufacturer, type, OS, version, processor, RAM).',
+      );
+      return;
+    }
+
+    const payload: GenerateDeviceDescriptionPayload = {
+      name: rawValue.name.trim(),
+      manufacturer: rawValue.manufacturer.trim(),
+      type: rawValue.type.trim(),
+      operatingSystem: rawValue.operatingSystem.trim(),
+      osVersion: rawValue.osVersion.trim(),
+      processor: rawValue.processor.trim(),
+      ramAmountMB: rawValue.ramAmountMB,
+    };
+
+    this.isGeneratingDescription.set(true);
+
+    this.api
+      .generateDeviceDescription(payload)
+      .pipe(finalize(() => this.isGeneratingDescription.set(false)))
+      .subscribe({
+        next: ({ description }) => {
+          this.deviceForm.controls.description.setValue(description);
+          this.deviceForm.controls.description.markAsDirty();
+          this.deviceForm.controls.description.markAsTouched();
+          this.successMessage.set('Description generated with AI.');
+        },
+        error: () => {
+          this.errorMessage.set('Could not generate description right now.');
+        },
+      });
   }
 
   assignedUserLabel(device: Device): string {
