@@ -10,11 +10,16 @@ public class OllamaDescriptionService : IAiDescriptionService
 {
     private readonly HttpClient _httpClient;
     private readonly OllamaSettings _settings;
+    private readonly ILogger<OllamaDescriptionService> _logger;
 
-    public OllamaDescriptionService(HttpClient httpClient, IOptions<OllamaSettings> options)
+    public OllamaDescriptionService(
+        HttpClient httpClient,
+        IOptions<OllamaSettings> options,
+        ILogger<OllamaDescriptionService> logger)
     {
         _httpClient = httpClient;
         _settings = options.Value;
+        _logger = logger;
     }
 
     public async Task<string> GenerateDescriptionAsync(GenerateDeviceDescriptionRequest request, CancellationToken cancellationToken = default)
@@ -36,6 +41,12 @@ public class OllamaDescriptionService : IAiDescriptionService
 
             if (!response.IsSuccessStatusCode)
             {
+                var error = await response.Content.ReadAsStringAsync(cancellationToken);
+                _logger.LogWarning(
+                    "Ollama generate failed. Status: {StatusCode}, Model: {Model}, Response: {ErrorResponse}",
+                    (int)response.StatusCode,
+                    _settings.Model,
+                    error);
                 return fallback;
             }
 
@@ -49,8 +60,9 @@ public class OllamaDescriptionService : IAiDescriptionService
 
             return generated;
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Ollama generate request failed. Model: {Model}", _settings.Model);
             return fallback;
         }
     }

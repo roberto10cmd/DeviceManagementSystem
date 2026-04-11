@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
@@ -126,8 +127,10 @@ export class App {
           this.screen.set('dashboard');
           this.loadData();
         },
-        error: () => {
-          this.errorMessage.set('Registration failed. This email may already exist.');
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage.set(
+            this.getApiErrorMessage(error) ?? 'Registration failed. This email may already exist.',
+          );
         },
       });
   }
@@ -158,8 +161,8 @@ export class App {
           this.screen.set('dashboard');
           this.loadData();
         },
-        error: () => {
-          this.errorMessage.set('Invalid email or password.');
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage.set(this.getApiErrorMessage(error) ?? 'Invalid email or password.');
         },
       });
   }
@@ -552,5 +555,10 @@ export class App {
     this.isAuthenticated.set(true);
     this.currentUserId.set(response.userId);
     this.currentUserEmail.set(response.email);
+  }
+
+  private getApiErrorMessage(error: HttpErrorResponse): string | null {
+    const message = (error.error as { message?: unknown } | null)?.message;
+    return typeof message === 'string' && message.trim().length > 0 ? message : null;
   }
 }
