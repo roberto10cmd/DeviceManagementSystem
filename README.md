@@ -287,3 +287,41 @@ dotnet build DeviceManagement.Api/DeviceManagement.Api.csproj
 ```bash
 dotnet test DeviceManagement.IntegrationTests/DeviceManagement.IntegrationTests.csproj
 ```
+
+## Screenshots
+
+### 1. Authentication (Login / Register)
+
+Demonstrates authentication entry point and form validation.
+
+![Authentication](docs/images/login.png)
+
+### 2. Devices Dashboard
+
+Shows the main inventory view with device list, selected details, and management actions.
+
+![Devices Dashboard](docs/images/dashboard.png)
+
+### 3. Device Form (Create / Update)
+
+Shows device editor fields and validations for create/update flows.
+
+![Device Form](docs/images/device-form.png)
+
+### 4. Device Assignment / Unassignment
+
+Demonstrates assignment state transitions (`Available` -> `You`) and user ownership actions.
+
+![Assignment Flow](docs/images/assignment-flow.png)
+
+### 5. Bonus Phase - Ranked Free-Text Search
+
+Shows query-based filtering with relevance-ordered results.
+
+![Ranked Search Results](docs/images/search-results.png)
+
+### 6. AI Device Description Generator
+
+Shows automatic description generation from technical device specifications.
+
+![AI Description Generator](docs/images/ai-description-generator.png)
