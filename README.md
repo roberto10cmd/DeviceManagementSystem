@@ -42,6 +42,13 @@ The application includes:
 - [x] local Ollama integration
 - [x] fallback description when AI model is unavailable
 
+### Bonus Phase - Ranked Free-Text Search (No AI)
+
+- [x] free-text search endpoint for devices
+- [x] searchable fields: Name, Manufacturer, RAM, Processor
+- [x] case-insensitive query normalization with punctuation/spacing cleanup
+- [x] deterministic relevance scoring and ordering
+
 ## Tech Stack
 
 - Backend: C#, ASP.NET Core Web API, .NET 8
@@ -186,6 +193,50 @@ AI configuration in `DeviceManagement.Api/appsettings*.json`:
 }
 ```
 
+## Bonus Phase - Device Free-Text Search
+
+This project includes a non-AI free-text search feature for devices, designed to return ranked results.
+
+### Endpoint
+
+- `GET /api/devices/search?query=<text>`
+
+### Search strategy
+
+- The query is normalized to lowercase.
+- Punctuation is removed.
+- Multiple spaces are collapsed.
+- The normalized query is tokenized into words.
+- Each token is matched against: `Name`, `Manufacturer`, `Processor`, and normalized `RAM` text.
+
+### RAM matching
+
+RAM is normalized to support practical search terms such as:
+
+- raw MB value (for example `12288`)
+- MB token (`12288mb`)
+- GB token (`12gb`)
+
+### Relevance ranking (deterministic)
+
+Results are scored with a weighted strategy:
+
+- `Name` matches have the highest weight
+- `Manufacturer` matches are next
+- `Processor` matches are next
+- `RAM` matches are lower weight
+- exact token matches score higher than partial substring matches
+
+Final ordering is deterministic:
+
+1. score (descending)
+2. device name (ascending, case-insensitive)
+3. device id (ascending)
+
+### Route safety
+
+To avoid route collisions between `/api/devices/search` and id-based routes, id endpoints are constrained to 24-character MongoDB ObjectId values.
+
 ## Authentication & Authorization
 
 - register/login through `AuthController`
@@ -203,6 +254,7 @@ AI configuration in `DeviceManagement.Api/appsettings*.json`:
 ### Devices
 
 - `GET /api/devices`
+- `GET /api/devices/search?query=<text>`
 - `GET /api/devices/{id}`
 - `POST /api/devices`
 - `PUT /api/devices/{id}`
@@ -235,26 +287,3 @@ dotnet build DeviceManagement.Api/DeviceManagement.Api.csproj
 ```bash
 dotnet test DeviceManagement.IntegrationTests/DeviceManagement.IntegrationTests.csproj
 ```
-
-## Troubleshooting
-
-### MongoDB database does not appear in VS Code extension
-
-- reconnect to `mongodb://localhost:27017`
-- refresh the MongoDB connection in the extension
-- run scripts again from `Scripts/`
-
-### Register returns 400
-
-- most likely the email already exists
-- use a different email or login with an existing account
-
-### AI description is not generated
-
-- check Ollama: `http://localhost:11434`
-- check installed model: `ollama list`
-- if missing, run: `ollama pull llama3.1:8b`
-
-## License
-
-This project was built for educational/technical assessment purposes.
