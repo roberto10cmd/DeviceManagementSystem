@@ -1,5 +1,6 @@
 using DeviceManagement.Api.Models;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace DeviceManagement.Api.Repositories;
@@ -19,7 +20,9 @@ public class DeviceRepository : IDeviceRepository
         await _devices.Find(_ => true).ToListAsync();
 
     public async Task<Device?> GetByIdAsync(string id) =>
-        await _devices.Find(d => d.Id == id).FirstOrDefaultAsync();
+        ObjectId.TryParse(id, out _)
+            ? await _devices.Find(d => d.Id == id).FirstOrDefaultAsync()
+            : null;
 
     public async Task CreateAsync(Device device) =>
         await _devices.InsertOneAsync(device);

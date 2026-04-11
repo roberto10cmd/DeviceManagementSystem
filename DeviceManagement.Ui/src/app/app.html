@@ -116,10 +116,33 @@
           <span class="panel-count">{{ devices().length }}</span>
         </div>
 
-        @if (isLoading()) {
+        <div class="search-row">
+          <input
+            type="text"
+            placeholder="Search by name, manufacturer, processor, RAM..."
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          />
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="clearSearch()"
+            [disabled]="!searchQuery().trim()"
+          >
+            Clear
+          </button>
+        </div>
+
+        @if (isLoading() || isSearchLoading()) {
           <div class="state-box">Loading devices...</div>
         } @else if (!devices().length) {
-          <div class="state-box">No devices available yet. Create the first one.</div>
+          <div class="state-box">
+            {{
+              searchQuery().trim()
+                ? 'No matching devices found.'
+                : 'No devices available yet. Create the first one.'
+            }}
+          </div>
         } @else {
           <div class="device-list">
             @for (device of devices(); track device.id) {

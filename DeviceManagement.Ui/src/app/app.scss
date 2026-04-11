@@ -115,6 +115,16 @@
   gap: 16px;
 }
 
+.search-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search-row input {
+  flex: 1;
+}
+
 .device-row {
   display: block;
   width: 100%;
@@ -324,6 +334,7 @@ small {
   .device-row-main,
   .device-row-meta,
   .details-title-row,
+  .search-row,
   .hero-actions,
   .form-actions,
   .row-actions {

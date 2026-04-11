@@ -26,9 +26,12 @@ export class App {
   readonly currentUserId = signal<string | null>(null);
   readonly currentUserEmail = signal<string | null>(null);
 
+  readonly allDevices = signal<Device[]>([]);
   readonly devices = signal<Device[]>([]);
   readonly users = signal<User[]>([]);
   readonly selectedDeviceId = signal<string | null>(null);
+  readonly searchQuery = signal('');
+  readonly isSearchLoading = signal(false);
   readonly formMode = signal<'create' | 'edit'>('create');
   readonly editingDeviceId = signal<string | null>(null);
   readonly isLoading = signal(false);
@@ -174,9 +177,11 @@ export class App {
     this.isAuthenticated.set(false);
     this.currentUserId.set(null);
     this.currentUserEmail.set(null);
+    this.allDevices.set([]);
     this.devices.set([]);
     this.users.set([]);
     this.selectedDeviceId.set(null);
+    this.searchQuery.set('');
     this.formMode.set('create');
     this.editingDeviceId.set(null);
     this.resetFormState();
@@ -198,26 +203,74 @@ export class App {
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: ({ devices, users }) => {
-          this.devices.set(devices);
+          this.allDevices.set(devices);
           this.users.set(users);
 
-          if (!devices.length) {
-            this.selectedDeviceId.set(null);
+          if (!this.searchQuery().trim()) {
+            this.devices.set(devices);
+            this.syncSelection(this.devices());
             return;
           }
 
-          const currentSelectionStillExists = devices.some(
-            (device) => device.id === this.selectedDeviceId(),
-          );
-
-          if (!currentSelectionStillExists) {
-            this.selectedDeviceId.set(devices[0].id ?? null);
-          }
+          this.searchDevices(this.searchQuery().trim());
         },
         error: () => {
           this.errorMessage.set('Unable to load devices and users.');
         },
       });
+  }
+
+  onSearchInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const query = input.value;
+    this.searchQuery.set(query);
+
+    const trimmed = query.trim();
+    if (!trimmed) {
+      this.devices.set(this.allDevices());
+      this.syncSelection(this.devices());
+      return;
+    }
+
+    this.searchDevices(trimmed);
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.devices.set(this.allDevices());
+    this.syncSelection(this.devices());
+  }
+
+  private searchDevices(query: string): void {
+    this.isSearchLoading.set(true);
+
+    this.api
+      .searchDevices(query)
+      .pipe(finalize(() => this.isSearchLoading.set(false)))
+      .subscribe({
+        next: (devices) => {
+          this.devices.set(devices);
+          this.syncSelection(devices);
+        },
+        error: () => {
+          this.errorMessage.set('Unable to search devices right now.');
+        },
+      });
+  }
+
+  private syncSelection(deviceList: Device[]): void {
+    if (!deviceList.length) {
+      this.selectedDeviceId.set(null);
+      return;
+    }
+
+    const currentSelectionStillExists = deviceList.some(
+      (device) => device.id === this.selectedDeviceId(),
+    );
+
+    if (!currentSelectionStillExists) {
+      this.selectedDeviceId.set(deviceList[0].id ?? null);
+    }
   }
 
   selectDevice(deviceId: string | null): void {
@@ -519,7 +572,7 @@ export class App {
 
   private isDuplicate(payload: DevicePayload): boolean {
     const candidateKey = this.toDuplicateKey(payload);
-    return this.devices().some(
+    return this.allDevices().some(
       (device) =>
         this.toDuplicateKey({
           name: device.name,

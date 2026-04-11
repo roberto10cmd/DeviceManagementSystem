@@ -26,7 +26,19 @@ public class DevicesController : ControllerBase
         return Ok(devices);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("search")]
+    public async Task<IActionResult> Search([FromQuery] string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            throw new ArgumentException("Query is required.");
+        }
+
+        var devices = await _deviceService.SearchAsync(query);
+        return Ok(devices);
+    }
+
+    [HttpGet("{id:length(24)}")]
     public async Task<IActionResult> GetById(string id)
     {
         var device = await _deviceService.GetByIdAsync(id)
@@ -41,14 +53,14 @@ public class DevicesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = device.Id }, device);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:length(24)}")]
     public async Task<IActionResult> Update(string id, [FromBody] UpdateDeviceRequest request)
     {
         await _deviceService.UpdateAsync(id, request);
         return NoContent();
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:length(24)}")]
     public async Task<IActionResult> Delete(string id)
     {
         var deleted = await _deviceService.DeleteAsync(id);
@@ -56,7 +68,7 @@ public class DevicesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id}/assign")]
+    [HttpPost("{id:length(24)}/assign")]
     public async Task<IActionResult> AssignToCurrentUser(string id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -66,7 +78,7 @@ public class DevicesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id}/unassign")]
+    [HttpPost("{id:length(24)}/unassign")]
     public async Task<IActionResult> UnassignFromCurrentUser(string id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)

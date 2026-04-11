@@ -27,6 +27,13 @@ export class DeviceManagementApiService {
     return this.http.get<Device[]>(`${this.apiBaseUrl}/devices`, this.withAuth());
   }
 
+  searchDevices(query: string): Observable<Device[]> {
+    return this.http.get<Device[]>(
+      `${this.apiBaseUrl}/devices/search?query=${encodeURIComponent(query)}`,
+      this.withAuth(),
+    );
+  }
+
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(`${this.apiBaseUrl}/users`, this.withAuth());
   }
